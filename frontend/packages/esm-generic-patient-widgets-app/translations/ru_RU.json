@@ -1,0 +1,11 @@
+{
+  "addEncounter": "Новое событие",
+  "date": "Дата",
+  "dateAndTime": "Дата и время",
+  "editabilityNote": "Нажмите на значение для редактирования",
+  "encounterType": "Тип события",
+  "errorSavingObservation": "Ошибка при сохранении значения",
+  "noValue": "Нет значения",
+  "observationSaved": "Значение сохранено",
+  "obsTabs": "Наблюдения"
+}
