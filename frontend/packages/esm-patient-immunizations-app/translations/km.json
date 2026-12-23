@@ -1,0 +1,19 @@
+{
+  "add": "បន្ថែម",
+  "doseNumberWithinSeries": "Dose number within series",
+  "errorSaving": "Error saving vaccination",
+  "expirationDate": "Expiration Date",
+  "immunization": "Immunization",
+  "immunizations": "ការចាក់ថ្នាំបង្ការរោគ",
+  "Immunizations": "ការចាក់ថ្នាំបង្ការរោគ",
+  "immunizations__lower": "immunizations",
+  "immunizationWorkspaceTitle": "Immunization Form",
+  "manufacturer": "Manufacturer",
+  "pleaseSelect": "Please select",
+  "recentVaccination": "Recent vaccination",
+  "seeAll": "ឃើញទាំងអស់",
+  "sequence": "Sequence",
+  "vaccinationDate": "Vaccination date",
+  "vaccinationSaved": "Vaccination saved successfully",
+  "vaccine": "Vaccine"
+}

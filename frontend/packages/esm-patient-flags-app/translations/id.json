@@ -1,0 +1,17 @@
+{
+  "activeFirst": "Aktif pertama",
+  "alphabetically": "A - Z",
+  "clearSearch": "Bersihkan pencarian",
+  "discard": "Buang",
+  "editFlags": "Edit bendera",
+  "editPatientFlags": "Edit bendera pasien",
+  "flagCount_one": "{{count}} bendera risiko",
+  "flagCount_other": "{{count}} bendera risiko",
+  "loading": "Memuat",
+  "matchesForSearchTerm_one": "{{count}} bendera",
+  "matchesForSearchTerm_other": "{{count}} bendera",
+  "noFlagsFound": "Maaf, tidak ada bendera yang cocok dengan pencarian Anda",
+  "retiredFirst": "Pensiun pertama",
+  "saveAndClose": "Simpan & tutup",
+  "searchForAFlag": "Cari bendera"
+}
