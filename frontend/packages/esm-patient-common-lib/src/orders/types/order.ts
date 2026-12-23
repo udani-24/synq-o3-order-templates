@@ -1,0 +1,349 @@
+import type { Encounter, OpenmrsResource, Visit, Workspace2DefinitionProps } from '@openmrs/esm-framework';
+import type { PatientWorkspaceWindowProps } from '../../workspaces';
+
+export interface Concept extends OpenmrsResource {
+  name?: {
+    display: string;
+  };
+  names?: Array<{
+    display: string;
+  }>;
+  conceptClass?: {
+    uuid: string;
+  };
+  answers?: Array<Concept>;
+  setMembers?: Array<Concept>;
+}
+export interface Drug {
+  uuid: string;
+  strength: string;
+  concept: Concept;
+  dosageForm: OpenmrsResource;
+  display: string;
+}
+
+export type OrderAction = 'NEW' | 'REVISE' | 'DISCONTINUE' | 'RENEW';
+
+/** Keeps an order in the basket with its display text, completion status and any submission error. */
+export interface OrderBasketItem {
+  action: OrderAction;
+  display: string;
+  uuid?: string;
+  orderError?: Error & {
+    responseBody?: {
+      error?: {
+        code?: string;
+        detail?: string;
+        message?: string;
+      };
+    };
+  };
+  isOrderIncomplete?: boolean;
+  /**
+   * An optional identifier from the fulfiller (e.g., lab system) for the specimen or record associated with the order.
+   */
+  accessionNumber?: string;
+  concept?: Concept;
+  instructions?: string;
+  urgency?: OrderUrgency;
+  previousOrder?: string;
+  orderType?: string;
+  orderNumber?: string;
+  scheduledDate?: Date;
+  encounterUuid?: string;
+  visit: Visit | null;
+}
+
+export type OrderUrgency = 'ROUTINE' | 'STAT' | 'ON_SCHEDULED_DATE';
+
+export type PriorityOption = {
+  label: string;
+  value: OrderUrgency;
+};
+
+/** Describes the shared API payload, using strings for concept IDs and scheduled dates. */
+export interface OrderPost {
+  urgency?: OrderUrgency;
+  action?: OrderAction;
+  patient?: string;
+  careSetting?: string;
+  orderer?: string;
+  encounter?: string;
+  type?: string;
+  concept?: string;
+  dateActivated?: string;
+  previousOrder?: string;
+  asNeededCondition?: string;
+  orderReasonNonCoded?: string;
+  orderReason?: string;
+  instructions?: string;
+  accessionNumber?: string;
+  orderType?: string;
+  scheduledDate?: string;
+}
+
+/** Extends the order payload with medication details such as dose, route and refills. */
+export interface DrugOrderPost extends OrderPost {
+  drug?: string;
+  dose?: number;
+  doseUnits?: string;
+  route?: string;
+  frequency?: string;
+  asNeeded?: boolean;
+  numRefills?: number;
+  quantity?: number;
+  quantityUnits?: string;
+  duration?: number;
+  durationUnits?: string;
+  dosingType?: 'org.openmrs.FreeTextDosingInstructions' | 'org.openmrs.SimpleDosingInstructions';
+  dosingInstructions?: string;
+}
+
+export type TestOrderPost = OrderPost;
+
+export interface PatientOrderFetchResponse {
+  results: Array<Order>;
+}
+
+export interface Order {
+  uuid: string;
+  action: OrderAction;
+  asNeeded: boolean;
+  asNeededCondition?: string;
+  autoExpireDate?: string | null;
+  brandName?: string;
+  careSetting: OpenmrsResource;
+  commentToFulfiller: string;
+  concept: Concept;
+  dateActivated: string;
+  dateStopped?: string | null;
+  dispenseAsWritten: boolean;
+  dose: number | null;
+  doseUnits: OpenmrsResource | null;
+  dosingInstructions: string | null;
+  dosingType?: 'org.openmrs.FreeTextDosingInstructions' | 'org.openmrs.SimpleDosingInstructions';
+  drug: Drug | null;
+  duration: number | null;
+  durationUnits: OpenmrsResource | null;
+  encounter: Encounter;
+  frequency: OpenmrsResource | null;
+  instructions?: string | null;
+  numRefills: number | null;
+  orderNumber: string;
+  orderReason: string | null;
+  orderReasonNonCoded: string | null;
+  orderType: {
+    conceptClasses: Array<any>;
+    description: string;
+    display: string;
+    name: string;
+    parent: string | null;
+    retired: boolean;
+    uuid: string;
+  };
+  orderer: {
+    display: string;
+    person: {
+      display: string;
+    };
+    uuid: string;
+  };
+  patient: OpenmrsResource;
+  previousOrder: { uuid: string; type: string; display: string } | null;
+  quantity: number | null;
+  quantityUnits: OpenmrsResource | null;
+  route: OpenmrsResource | null;
+  scheduleDate: null;
+  urgency: OrderUrgency;
+
+  // additional properties
+  accessionNumber: string;
+  scheduledDate: string;
+  display: string;
+  auditInfo: {
+    creator: {
+      uuid: string;
+      display: string;
+    };
+    dateCreated: string;
+    changedBy: string;
+    dateChanged: string;
+  };
+  fulfillerStatus: FulfillerStatus;
+  fulfillerComment: string;
+  specimenSource: string;
+  laterality: string;
+  clinicalHistory: string;
+  numberOfRepeats: string;
+  type: string;
+}
+
+export interface OrderTypeFetchResponse {
+  results: Array<OrderType>;
+}
+
+export interface OrderType {
+  uuid: string;
+  display: string;
+  name: string;
+  retired: boolean;
+  description: string;
+}
+
+export type FulfillerStatus = 'RECEIVED' | 'IN_PROGRESS' | 'EXCEPTION' | 'ON_HOLD' | 'DECLINED' | 'COMPLETED';
+
+/**
+ * A function type that converts a OrderBasketItem into
+ * a POST order payload
+ */
+export type PostDataPrepFunction = (
+  order: OrderBasketItem,
+  patientUuid: string,
+  encounterUuid: string | null,
+  orderingProviderUuid: string,
+) => OrderPost;
+
+export interface OrderBasketExtensionProps {
+  patient: fhir.Patient;
+  launchDrugOrderForm?(order?: DrugOrderBasketItem): void;
+  launchLabOrderForm?(orderTypeUuid: string, order?: TestOrderBasketItem): void;
+  launchGeneralOrderForm?(orderTypeUuid: string, order?: OrderBasketItem): void;
+  /**
+   * An optional array of order type UUIDs to display. If not provided, all panels are shown.
+   */
+  visibleOrderPanels?: Array<string>;
+}
+
+/** Adds the selected drug and editable dosing details to the shared basket fields. */
+export interface DrugOrderBasketItem extends OrderBasketItem {
+  drug: Drug;
+  unit: DosingUnit | null;
+  commonMedicationName: string;
+  dosage: number | null;
+  frequency: MedicationFrequency | null;
+  route: MedicationRoute | null;
+  quantityUnits: QuantityUnit | null;
+  patientInstructions: string | null;
+  asNeeded: boolean;
+  asNeededCondition: string | null;
+  durationUnit: DurationUnit | null;
+  duration: number | null;
+  pillsDispensed: number | null;
+  isQuantityManual?: boolean;
+  numRefills: number | null;
+  indication: string | null;
+  isFreeTextDosage: boolean;
+  freeTextDosage: string;
+  previousOrder?: string;
+  /**
+   * The dateActivated of the order being revised. Set by buildMedicationOrder for
+   * REVISE so the form can enforce dateActivated > previousOrderDateActivated (the
+   * backend computes previous.dateStopped = new.dateActivated - 1s).
+   */
+  previousOrderDateActivated?: string;
+  /** A drug order can be entered manually without choosing a template. */
+  template?: OrderTemplate;
+}
+
+/** Links a named set of reusable order settings to a specific drug. */
+export interface DrugOrderTemplate {
+  uuid: string;
+  name: string;
+  drug: Drug;
+  template: OrderTemplate;
+}
+
+/** Groups the order type, dosing type and reusable dosing settings for a medication order. */
+export interface OrderTemplate {
+  type: string;
+  dosingType: string;
+  dosingInstructions: DosingInstructions;
+}
+
+/** Lists dosing choices for a template. Options marked as default can prefill the order form. */
+export interface DosingInstructions {
+  dose: Array<MedicationDosage>;
+  units: Array<DosingUnit>;
+  route: Array<MedicationRoute>;
+  frequency: Array<MedicationFrequency>;
+  instructions?: Array<MedicationInstructions>;
+  durationUnits?: Array<DurationUnit>;
+  quantityUnits?: Array<QuantityUnit>;
+  asNeeded?: boolean;
+  asNeededCondition?: string;
+}
+
+/** Uses Omit to replace the shared string value with a numeric dose while keeping the default flag. */
+export interface MedicationDosage extends Omit<CommonMedicationProps, 'value'> {
+  value: number;
+}
+
+/** Adds an optional daily count to a coded frequency, such as twice a day. */
+export interface MedicationFrequency extends CommonMedicationValueCoded {
+  frequencyPerDay?: number | null;
+}
+
+/** Reuses the coded option format for routes such as oral or intravenous. */
+export type MedicationRoute = CommonMedicationValueCoded;
+
+export type MedicationInstructions = CommonMedicationProps;
+
+export type DosingUnit = CommonMedicationValueCoded;
+
+export type QuantityUnit = CommonMedicationValueCoded;
+
+export type DurationUnit = CommonMedicationValueCoded;
+
+/** Shares the option text and optional default flag across medication choices. */
+interface CommonMedicationProps {
+  value: string;
+  default?: boolean;
+}
+
+/** Adds a code and optional names so routes, frequencies and units can share one format. */
+export interface CommonMedicationValueCoded extends CommonMedicationProps {
+  valueCoded: string;
+  names?: string[];
+}
+export interface TestOrderBasketItem extends OrderBasketItem {
+  testType: {
+    label: string;
+    conceptUuid: string;
+  };
+  orderReason?: string;
+  specimenSource?: string;
+}
+
+/**
+ * Window props of the order basket window (`patient-chart-order-basket`), taken by the order basket
+ * and the add drug / lab / general order workspaces. In the patient chart, the patient / visit are
+ * supplied by `getPatientChartWindowProps`; other apps supply them themselves, along with the
+ * names of the child workspaces they have registered into the window.
+ */
+export interface OrderBasketWindowProps extends PatientWorkspaceWindowProps {
+  /**
+   * Names of the workspaces the order basket launches as child workspaces. Optional: if none of the
+   * three is supplied, the patient chart's own `add-drug-order`, `add-lab-order` and
+   * `orderable-concept-workspace` are used. If any is supplied, only the supplied ones are launchable,
+   * so a host can limit the basket to the order types it registered workspaces for.
+   */
+  drugOrderWorkspaceName?: string;
+  labOrderWorkspaceName?: string;
+  generalOrderWorkspaceName?: string;
+  /**
+   * Name of a workspace, registered by the host into the order basket window, that renders the
+   * allergy form. Supplied when the order basket runs outside the patient chart so the allergy
+   * "+" affordance can launch the form in the host's workspace group instead of the chart's.
+   */
+  allergyFormWorkspaceName?: string;
+  onOrderBasketSubmitted?: (encounterUuid: string, postedOrders: Array<Order>) => void;
+  /**
+   * An optional array of order type UUIDs to display. If not provided, all panels are shown.
+   */
+  visibleOrderPanels?: Array<string>;
+}
+
+/**
+ * @deprecated Use `OrderBasketWindowProps`.
+ */
+export type ExportedOrderBasketWindowProps = OrderBasketWindowProps;
