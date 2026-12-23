@@ -1,0 +1,19 @@
+{
+  "add": "הוסף",
+  "doseNumberWithinSeries": "Dose number within series",
+  "errorSaving": "שגיאה בשמירת החיסון",
+  "expirationDate": "תאריך תפוגה",
+  "immunization": "Immunization",
+  "immunizations": "חיסונים",
+  "Immunizations": "חיסונים",
+  "immunizations__lower": "immunizations",
+  "immunizationWorkspaceTitle": "Immunization Form",
+  "manufacturer": "יצרן",
+  "pleaseSelect": "בחר בבקשה",
+  "recentVaccination": "חיסון אחרון",
+  "seeAll": "ראה הכל",
+  "sequence": "סדר",
+  "vaccinationDate": "תאריך החיסון",
+  "vaccinationSaved": "החיסון נשמר בהצלחה",
+  "vaccine": "חיסון"
+}

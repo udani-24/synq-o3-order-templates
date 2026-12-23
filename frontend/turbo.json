@@ -1,0 +1,92 @@
+{
+  "$schema": "https://turborepo.org/schema.json",
+  "tasks": {
+    "clean": {
+      "cache": false
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "src/**",
+        "!src/**/*.test.*",
+        "!src/**/setup-tests.*",
+        "tsconfig.json",
+        "tsconfig.build.json",
+        "webpack.config.js",
+        "rspack.config.js",
+        "rspack.config.cjs",
+        "translations/**"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "test": {
+      "inputs": [
+        "src/**",
+        "vitest.config.ts",
+        "$TURBO_ROOT$/tools/vitest.shared.ts",
+        "$TURBO_ROOT$/tools/setup-tests.ts",
+        "$TURBO_ROOT$/tools/test-utils.tsx",
+        "$TURBO_ROOT$/tools/print-test-utils.ts",
+        "$TURBO_ROOT$/tools/index.ts",
+        "$TURBO_ROOT$/__mocks__/**"
+      ]
+    },
+    "test:watch": {
+      "cache": false,
+      "persistent": true
+    },
+    "coverage": {
+      "inputs": [
+        "src/**",
+        "vitest.config.ts",
+        "$TURBO_ROOT$/tools/vitest.shared.ts",
+        "$TURBO_ROOT$/tools/setup-tests.ts",
+        "$TURBO_ROOT$/tools/test-utils.tsx",
+        "$TURBO_ROOT$/tools/print-test-utils.ts",
+        "$TURBO_ROOT$/tools/index.ts",
+        "$TURBO_ROOT$/__mocks__/**"
+      ],
+      "outputs": ["coverage/**"]
+    },
+    "lint": {
+      "inputs": [
+        "src/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/eslint.config.mjs"
+      ]
+    },
+    "//#lint": {
+      "inputs": [
+        "e2e/**/*.{ts,tsx}",
+        "eslint.config.mjs"
+      ]
+    },
+    "typescript": {
+      "dependsOn": ["^typescript"],
+      "inputs": [
+        "src/**",
+        "tsconfig.json"
+      ]
+    },
+    "//#typescript": {
+      "inputs": [
+        "e2e/**",
+        "packages/esm-patient-common-lib/package.json",
+        "packages/esm-patient-common-lib/src/**",
+        "playwright.config.ts",
+        "tsconfig.json"
+      ]
+    },
+    "extract-translations": {
+      "inputs": [
+        "src/**/*.component.tsx",
+        "src/**/*.extension.tsx",
+        "src/**/*.modal.tsx",
+        "src/**/*.workspace.tsx",
+        "src/**/*.hook.tsx",
+        "src/**/*.resource.ts",
+        "src/index.ts",
+        "$TURBO_ROOT$/tools/i18next-parser.config.js"
+      ]
+    }
+  }
+}
