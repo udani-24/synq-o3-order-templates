@@ -7,13 +7,16 @@
 
     <!-- Create order_template table -->
     <changeSet id="O3-1376-20220713" author="UCSF">
+        <!-- If the table already exists, mark this changeset as run to avoid creating it twice. -->
         <preConditions onFail="MARK_RAN">
             <not>
                 <tableExists tableName="order_template" />
             </not>
         </preConditions>
         <comment>Creating order_template table</comment>
+        <!-- Each row stores a reusable set of order details. -->
         <createTable tableName="order_template">
+            <!-- The primary key identifies the row locally. The UUID identifies the template across systems. -->
             <column name="order_template_id" type="int" autoIncrement="true">
                 <constraints nullable="false" primaryKey="true" />
             </column>
@@ -26,13 +29,16 @@
             <column defaultValue="" name="description" type="varchar(255)">
                 <constraints nullable="false"/>
             </column>
+            <!-- Every order needs a concept to say what is ordered. Only some orders specify a drug. -->
             <column name="concept" type="int">
                 <constraints nullable="false" />
             </column>
             <column name="drug" type="int" />
+            <!-- Store the reusable order details as JSON text. -->
             <column name="template" type="text">
                 <constraints nullable="false" />
             </column>
+            <!-- Record who created and last updated the template and when. -->
             <column name="creator" type="int">
                 <constraints nullable="false" />
             </column>
@@ -41,6 +47,7 @@
             </column>
             <column name="changed_by" type="int" />
             <column name="date_changed" type="datetime" />
+            <!-- Retire a template to keep its record and the reason it went out of use. -->
             <column name="retired" type="boolean" defaultValueBoolean="false">
                 <constraints nullable="false" />
             </column>
@@ -48,6 +55,7 @@
             <column name="date_retired" type="datetime" />
             <column name="retire_reason" type="varchar(255)" />
         </createTable>
+        <!-- Require each supplied drug, concept and user ID to match an existing record. -->
         <addForeignKeyConstraint constraintName="order_template_drug_fk" baseTableName="order_template" baseColumnNames="drug" referencedTableName="drug" referencedColumnNames="drug_id"/>
         <addForeignKeyConstraint constraintName="order_template_concept_fk" baseTableName="order_template" baseColumnNames="concept" referencedTableName="concept" referencedColumnNames="concept_id"/>
         <addForeignKeyConstraint constraintName="order_template_creator_fk" baseTableName="order_template" baseColumnNames="creator" referencedTableName="users" referencedColumnNames="user_id"/>
