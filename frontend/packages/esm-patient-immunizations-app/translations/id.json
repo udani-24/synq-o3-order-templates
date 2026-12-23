@@ -1,0 +1,20 @@
+{
+  "add": "Tambah",
+  "addImmunizations": "Tambahkan imunisasi",
+  "doseNumberWithinSeries": "Nomor dosis dalam seri",
+  "errorSaving": "Kesalahan menyimpan vaksinasi",
+  "expirationDate": "Tanggal Kedaluwarsa",
+  "immunization": "Imunisasi",
+  "immunizations": "Imunisasi",
+  "Immunizations": "Imunisasi",
+  "immunizations__lower": "imunisasi",
+  "immunizationWorkspaceTitle": "Formulir Imunisasi",
+  "manufacturer": "Produsen",
+  "pleaseSelect": "Silakan pilih",
+  "recentVaccination": "Vaksinasi terkini",
+  "seeAll": "Lihat semua",
+  "sequence": "Urutan",
+  "vaccinationDate": "Tanggal vaksinasi",
+  "vaccinationSaved": "Vaksinasi berhasil disimpan",
+  "vaccine": "Vaksin"
+}
