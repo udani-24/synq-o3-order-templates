@@ -1,0 +1,17 @@
+{
+  "activeFirst": "აქტიური პირველი",
+  "alphabetically": "A - Z",
+  "clearSearch": "ძებნის გასუფთავება",
+  "discard": "მოცილება",
+  "editFlags": "ალმების ჩასწორება",
+  "editPatientFlags": "პაციენტის ალმების ჩასწორება",
+  "flagCount_one": "{{count}} რისკის ალამი",
+  "flagCount_other": "{{count}} რისკის ალამი",
+  "loading": "მიმდინარეობს ჩატვირთვა",
+  "matchesForSearchTerm_one": "{{count}} ალამი",
+  "matchesForSearchTerm_other": "{{count}} ალამი",
+  "noFlagsFound": "უკაცრავად, მაგრამ ძებნის პირობას ალმები არ შეესაბამება",
+  "retiredFirst": "აღარ გამოყენებული პირველი",
+  "saveAndClose": "შენახვა და დახურვა",
+  "searchForAFlag": "ალმის ძებნა"
+}
