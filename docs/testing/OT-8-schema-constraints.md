@@ -14,11 +14,11 @@
 
 ## 2. Objective
 
-Validate the database schema, primary key, unique constraints,
-foreign key relationships, mandatory fields, optional fields
-and default values of the order_template table.
+Check how `order_template` assigns IDs, prevents duplicates, handles required
+and optional fields, and applies defaults. Inspect its foreign keys and
+check how MariaDB handles an invalid drug reference.
 
-## 3. Testing Environment
+## 3. Testing Environment and Isolation
 
 | Component          | Version / Details |
 | ------------------ | ----------------- |
@@ -29,14 +29,13 @@ and default values of the order_template table.
 | Test Container     | ot8-schema-test   |
 | Test Database      | ot8_test          |
 
-An isolated Docker database was used for constraint testing.
-Minimal supporting tables were created using synthetic records.
+A separate MariaDB container kept test inserts and deliberate errors away
+from the existing OpenMRS database. Synthetic records in minimal supporting
+tables provided known IDs without using real data.
 
 ## 4. Database Migration
 
-Migration file:
-
-`backend/api/src/main/resources/liquibase.xml`
+Migration file `backend/api/src/main/resources/liquibase.xml`
 
 | Property            | Result           |
 | ------------------- | ---------------- |
@@ -45,8 +44,6 @@ Migration file:
 | Execution Status    | EXECUTED         |
 | Changesets Executed | 1                |
 | Validation Errors   | 0                |
-
-Liquibase validation and migration execution completed successfully.
 
 ## 5. Schema Verification
 
@@ -69,10 +66,30 @@ SHOW CREATE TABLE order_template;
 | Nullable fields              | Passed |
 | Retirement default value     | Passed |
 
+### Data Type Justification
+
+| Type | Use in `order_template` |
+| --- | --- |
+| `INT` | Stores the numeric primary key and matches the integer IDs in the referenced tables. |
+| `CHAR(38)` | Reserves 38 character positions. The 36-character UUIDs in the tests fit with two positions to spare. The type alone does not validate UUID format. |
+| `VARCHAR(255)` | Allows names, descriptions and retirement reasons to vary in length up to 255 characters. |
+| `TEXT` | Holds serialized JSON that can exceed the 255-character limit used for descriptions. |
+| `DATETIME` | Records both the date and time of creation, the last update and retirement. |
+| `BOOLEAN` | Represents the two states of a template, active or retired. |
+
+### Database Constraints
+
+- **Primary key** identifies each row uniquely by `order_template_id`.
+- **Auto-increment** lets MariaDB assign that ID when an insert omits it.
+- **Unique constraints** prevent two rows from sharing a UUID or a name. Each field is checked separately.
+- **Foreign keys** require each non-null reference to match a record in the table listed below.
+- **NOT NULL** requires a concept even when no drug is specified. It also applies to the UUID, name, description, template content, creator, creation time, retirement flag and primary key.
+- **Defaults** supply empty strings for omitted names and descriptions. New templates start with `retired` set to false (`0`).
+
 ## 6. Foreign Key Relationships
 
 The following relationships were confirmed in the existing
-OpenMRS database through information_schema.KEY_COLUMN_USAGE.
+OpenMRS database through `information_schema.KEY_COLUMN_USAGE`.
 
 | Column     | Referenced Table | Referenced Column | Result |
 | ---------- | ---------------- | ----------------- | ------ |
@@ -93,7 +110,8 @@ parent records.
 | concept | concept_id | 1     |
 | drug    | drug_id    | 1     |
 
-Constraint tests were performed within a database transaction.
+Running the tests in one transaction kept the TC01 row available for the
+duplicate checks and allowed the test inserts to be undone together.
 
 ## 8. Test Cases
 
@@ -275,6 +293,18 @@ FROM order_template;
 | Failed       | 0      |
 | Success Rate | 100%   |
 
+### Error Handling and Validation
+
+| Test | MariaDB error | Why MariaDB rejected the insert |
+| --- | --- | --- |
+| TC02 | 1062 (23000) | The UUID already belonged to the TC01 row, even though the name was different. |
+| TC03 | 1062 (23000) | The name `OT8 Test Template` was already in use, even with a different UUID. |
+| TC04 | 1048 (23000) | The insert supplied `NULL` for the required `concept` column. |
+| TC05 | 1452 (23000) | No drug had ID `99999`. The foreign key allows `NULL` but rejects an unknown ID. |
+
+These errors show MariaDB enforcing constraints directly. OT-8 did not
+test how the application catches errors or displays them to users.
+
 ## 10. Test Cleanup
 
 The test transaction was rolled back using the following command.
@@ -290,19 +320,16 @@ SELECT COUNT(*) AS remaining_records
 FROM order_template;
 ```
 
-## 11. Conclusion
+## 11. Testing Limitations
 
-All seven planned database constraint tests passed successfully.
+The isolated database used minimal supporting tables and synthetic records.
+All five foreign keys were inspected in the existing OpenMRS database,
+but only `drug` was tested with an invalid reference. Full application
+integration testing was outside the scope of OT-8.
 
-The Liquibase migration executed successfully against the isolated
-MariaDB environment. The tests confirmed primary key generation,
-UUID and name uniqueness, mandatory concept enforcement, drug
-referential integrity, optional drug support and the default
-retirement value.
+## 12. Conclusion
 
-All five foreign key relationships were inspected through database
-metadata. Invalid-reference enforcement was explicitly tested
-for the drug foreign key.
-
-Testing used synthetic data and minimal supporting tables.
-Full application integration testing remains a separate activity.
+Liquibase applied the changeset successfully in the isolated MariaDB
+environment. All seven planned tests passed, covering ID generation,
+UUID and name uniqueness, the required concept, optional and invalid
+drug references, and the default retirement value.
