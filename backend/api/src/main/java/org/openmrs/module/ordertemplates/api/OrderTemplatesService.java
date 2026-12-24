@@ -107,7 +107,8 @@ public interface OrderTemplatesService extends OpenmrsService {
 	OrderTemplate unRetireOrderTemplate(OrderTemplate orderTemplate);
 	
 	/**
-	 * Permanently removes an order template from the database.
+	 * Permanently removes an order template from persistent storage.
+	 * This operation should be used with caution because it cannot be undone.
 	 * Prefer {@link #retireOrderTemplate(OrderTemplate, String)} to preserve historical data.
 	 *
 	 * @param orderTemplate the {@link OrderTemplate} to purge
