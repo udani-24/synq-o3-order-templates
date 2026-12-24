@@ -13,95 +13,95 @@ import org.openmrs.Concept;
 import org.openmrs.Drug;
 import org.openmrs.annotation.Authorized;
 import org.openmrs.api.OpenmrsService;
-import org.openmrs.module.ordertemplates.parameter.OrderTemplateCriteria;
 import org.openmrs.module.ordertemplates.OrderTemplatesConstants;
 import org.openmrs.module.ordertemplates.model.OrderTemplate;
+import org.openmrs.module.ordertemplates.parameter.OrderTemplateCriteria;
 
 import java.util.List;
 
 /**
- * Defines the service API for managing {@link OrderTemplate} records.
+ * Service API for managing and querying {@link OrderTemplate} objects.
  */
 public interface OrderTemplatesService extends OpenmrsService {
 	
 	/**
-	 * Retrieves an order template by its database identifier.
-	 * 
-	 * @param orderTemplateId the order template identifier
-	 * @return the matching order template, or {@code null} if none exists
+	 * Retrieves an order template by its database ID.
+	 *
+	 * @param orderTemplateId the database ID of the order template
+	 * @return the matching {@link OrderTemplate}, or {@code null} if not found
 	 */
 	@Authorized({ OrderTemplatesConstants.VIEW_ORDER_TEMPLATES })
 	OrderTemplate getOrderTemplate(Integer orderTemplateId);
 	
 	/**
-	 * Retrieves an order template by its UUID.
-	 * 
-	 * @param uuid the UUID of the order template to retrieve
-	 * @return the matching order template, or {@code null} if none exists
+	 * Retrieves an order template by its unique UUID.
+	 *
+	 * @param uuid the UUID of the order template
+	 * @return the matching {@link OrderTemplate}, or {@code null} if not found
 	 */
 	@Authorized({ OrderTemplatesConstants.VIEW_ORDER_TEMPLATES })
 	OrderTemplate getOrderTemplateByUuid(String uuid);
 	
 	/**
-	 * Retrieves order templates associated with a concept.
-	 * 
-	 * @param concept the concept used to filter order templates
-	 * @return the matching order templates
+	 * Retrieves all order templates linked to the given concept.
+	 *
+	 * @param concept the OpenMRS concept to filter by
+	 * @return a list of matching {@link OrderTemplate} records
 	 */
 	@Authorized({ OrderTemplatesConstants.VIEW_ORDER_TEMPLATES })
 	List<OrderTemplate> getOrderTemplatesByConcept(Concept concept);
 	
 	/**
-	 * Retrieves order templates associated with a drug.
-	 * 
-	 * @param drug the drug used to filter order templates
-	 * @return the matching order templates
+	 * Retrieves all order templates linked to the given drug.
+	 *
+	 * @param drug the drug formulation to filter by
+	 * @return a list of matching {@link OrderTemplate} records
 	 */
 	@Authorized({ OrderTemplatesConstants.VIEW_ORDER_TEMPLATES })
 	List<OrderTemplate> getOrderTemplatesByDrug(Drug drug);
 	
 	/**
-	 * Retrieves order templates that match the supplied search criteria.
-	 * 
-	 * @param criteria the criteria used to filter order templates
-	 * @return the matching order templates
+	 * Searches for order templates matching the provided filter criteria.
+	 *
+	 * @param criteria the search criteria containing optional filters
+	 * @return a list of matching {@link OrderTemplate} records
 	 */
 	@Authorized({ OrderTemplatesConstants.VIEW_ORDER_TEMPLATES })
 	List<OrderTemplate> getOrderTemplateByCriteria(OrderTemplateCriteria criteria);
 	
 	/**
 	 * Retrieves all order templates in the system.
-	 * 
-	 * @param includeRetired if false, will limit the results to non-retired templates
-	 * @return the matching order templates
+	 *
+	 * @param includeRetired if {@code false}, excludes retired templates
+	 * @return a list of {@link OrderTemplate} records
 	 */
 	@Authorized({ OrderTemplatesConstants.VIEW_ORDER_TEMPLATES })
 	List<OrderTemplate> getAllOrderTemplates(boolean includeRetired);
 	
 	/**
-	 * Creates or updates an order template.
-	 * 
-	 * @param orderTemplate the order template to save
-	 * @return the saved order template
+	 * Saves a new order template or updates an existing one.
+	 *
+	 * @param orderTemplate the {@link OrderTemplate} to save
+	 * @return the saved {@link OrderTemplate}
 	 */
 	@Authorized({ OrderTemplatesConstants.MANAGE_ORDER_TEMPLATES })
 	OrderTemplate saveOrderTemplate(OrderTemplate orderTemplate);
 	
 	/**
-	 * Retires an order template and records the retirement reason.
-	 * 
-	 * @param orderTemplate the order template to retire
-	 * @param reason the reason for retiring the order template
-	 * @return the retired order template
+	 * Retires an order template so it is no longer active.
+	 *
+	 * @param orderTemplate the {@link OrderTemplate} to retire
+	 * @param reason the reason for retiring the template
+	 * @return the retired {@link OrderTemplate}
 	 */
 	@Authorized({ OrderTemplatesConstants.MANAGE_ORDER_TEMPLATES })
 	OrderTemplate retireOrderTemplate(OrderTemplate orderTemplate, String reason);
 	
 	/**
-	 * Restores a previously retired order template.
-	 * 
-	 * @param orderTemplate the order template to restore
-	 * @return the restored order template
+	 * Restores a previously retired order template to active status.
+	 *
+	 * @param orderTemplate the {@link OrderTemplate} to un-retire
+	 * @return the restored {@link OrderTemplate}
 	 */
 	@Authorized({ OrderTemplatesConstants.MANAGE_ORDER_TEMPLATES })
 	OrderTemplate unRetireOrderTemplate(OrderTemplate orderTemplate);
@@ -109,9 +109,9 @@ public interface OrderTemplatesService extends OpenmrsService {
 	/**
 	 * Permanently removes an order template from persistent storage.
 	 * This operation should be used with caution because it cannot be undone.
-	 * Prefer {@link #retireOrderTemplate(OrderTemplate, String)} for most use cases.
-	 * 
-	 * @param orderTemplate the order template to purge
+	 * Prefer {@link #retireOrderTemplate(OrderTemplate, String)} to preserve historical data.
+	 *
+	 * @param orderTemplate the {@link OrderTemplate} to purge
 	 */
 	@Authorized({ OrderTemplatesConstants.MANAGE_ORDER_TEMPLATES })
 	void purgeOrderTemplate(OrderTemplate orderTemplate);
