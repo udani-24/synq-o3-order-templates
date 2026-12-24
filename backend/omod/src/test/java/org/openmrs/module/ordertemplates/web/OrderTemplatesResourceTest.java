@@ -22,14 +22,14 @@ import static org.hamcrest.Matchers.*;
  * web module test data.
  */
 public class OrderTemplatesResourceTest extends BaseModuleWebContextSensitiveTest {
-	
+
 	@Autowired
 	OrderTemplatesService service;
-	
+
 	ObjectMapper jackson = new ObjectMapper();
-	
+
 	OrderTemplatesResource resource;
-	
+
 	/**
 	 * Loads the web module test dataset and initializes
 	 * the order template resource before each test.
@@ -40,7 +40,7 @@ public class OrderTemplatesResourceTest extends BaseModuleWebContextSensitiveTes
 		resource = new OrderTemplatesResource();
 	}
 	/**
- 	* Verifies that a new order template can be created
+	 * Verifies that a new order template can be created
 	 * and persisted with a generated database ID
 	 * and the expected template name.
 	 */
@@ -58,7 +58,7 @@ public class OrderTemplatesResourceTest extends BaseModuleWebContextSensitiveTes
 		SimpleObject payLoad = jackson.readValue(json, SimpleObject.class);
 		String templateUuid = "35f83cd4-64ev-4en7-a5f3-364d3b14a63m";
 		assertThat(service.getOrderTemplateByUuid(templateUuid), nullValue());
-		
+
 		// Create the template and verify its persistence.
 		SimpleObject created = (SimpleObject) resource.create(payLoad, new RequestContext());
 		assertThat(created, notNullValue());
@@ -68,7 +68,7 @@ public class OrderTemplatesResourceTest extends BaseModuleWebContextSensitiveTes
 		assertThat(wasCreated.getName(), is("Abacavir/dolutegravir/lamivudine template"));
 	}
 	/**
- 	* Verifies that an existing order template can be
+	 * Verifies that an existing order template can be
 	 * retrieved by its UUID with the expected name.
 	 */
 	@Test
