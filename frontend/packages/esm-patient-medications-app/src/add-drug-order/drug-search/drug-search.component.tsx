@@ -1,0 +1,127 @@
+import React, { useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Search } from '@carbon/react';
+import {
+  ExtensionSlot,
+  useConfig,
+  useDebounce,
+  ResponsiveWrapper,
+  useLayoutType,
+  type Workspace2DefinitionProps,
+  type Visit,
+} from '@openmrs/esm-framework';
+import { type DrugOrderBasketItem } from '@openmrs/esm-patient-common-lib';
+import { type ConfigObject } from '../../config-schema';
+import OrderBasketSearchResults from './order-basket-search-results.component';
+import styles from './order-basket-search.scss';
+
+export interface DrugSearchProps {
+  openOrderForm: (searchResult: DrugOrderBasketItem) => void;
+  closeWorkspace: Workspace2DefinitionProps['closeWorkspace'];
+  patient: fhir.Patient;
+  visit: Visit;
+  searchTerm: string;
+  onSearchTermChange: (term: string) => void;
+  launchAllergyForm?: () => void;
+  prescribedDrugUuids?: Set<string>;
+  isLoadingOrders?: boolean;
+  ordersError?: Error;
+}
+
+/**
+ * Provides the drug search interface within the order basket.
+ * Handles search input, displays matching results, and provides
+ * extension slots for additional drug-ordering functionality.
+ */
+export default function DrugSearch({
+  closeWorkspace,
+  openOrderForm,
+  patient,
+  visit,
+  searchTerm,
+  onSearchTermChange,
+  launchAllergyForm,
+  prescribedDrugUuids = new Set<string>(),
+  isLoadingOrders = false,
+  ordersError,
+}: DrugSearchProps) {
+  const { t } = useTranslation();
+  const isTablet = useLayoutType() === 'tablet';
+  const { debounceDelayInMs, daysDurationUnit, minimumCharacterLengthForDrugSearch } = useConfig<ConfigObject>();
+
+  // Only trigger the search after the minimum required number of characters is entered
+  const debouncedSearchTerm = useDebounce(
+    searchTerm?.length >= minimumCharacterLengthForDrugSearch ? searchTerm : '',
+    debounceDelayInMs ?? 300,
+  );
+  const searchInputRef = useRef(null);
+  
+  // Update the search term whenever the user types in the search field
+  const handleSearchTermChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      onSearchTermChange(event.target.value ?? '');
+    },
+    [onSearchTermChange],
+  );
+  
+  // Clear the search field and return focus to it after an order is selected
+  const focusAndClearSearchInput = useCallback(() => {
+    onSearchTermChange('');
+    searchInputRef.current?.focus();
+  }, [onSearchTermChange]);
+
+  return (
+    <div className={styles.searchPopupContainer}>
+      <ExtensionSlot name="allergy-list-pills-slot" state={{ patientUuid: patient?.id, launchAllergyForm }} />
+      <ResponsiveWrapper>
+        <Search
+          autoFocus
+          className={styles.searchInput}
+          labelText={t('searchFieldPlaceholder', 'Search for a drug or orderset (e.g. "Aspirin")')}
+          onChange={handleSearchTermChange}
+          placeholder={t('searchFieldPlaceholder', 'Search for a drug or orderset (e.g. "Aspirin")')}
+          ref={searchInputRef}
+          size="lg"
+          value={searchTerm}
+        />
+      </ResponsiveWrapper>
+
+      {/* Provide search state and order-related data to registered extensions */}
+      <ExtensionSlot
+        name="drug-search-slot"
+        state={{
+          openOrderForm,
+          isSearching: Boolean(debouncedSearchTerm),
+          visit,
+          daysDurationUnit,
+          prescribedDrugUuids,
+          isLoadingOrders,
+          ordersError,
+        }}
+      />
+
+      {/* Display matching drug and order-set search results */}
+      <OrderBasketSearchResults
+        searchTerm={debouncedSearchTerm}
+        closeWorkspace={closeWorkspace}
+        openOrderForm={openOrderForm}
+        focusAndClearSearchInput={focusAndClearSearchInput}
+        patient={patient}
+        visit={visit}
+      />
+
+      {/* Show a navigation button on tablet layouts to return to the order basket */}
+      {isTablet && (
+        <div className={styles.separatorContainer}>
+          <Button
+            iconDescription={t('returnToOrderBasket', 'Return to order basket')}
+            kind="ghost"
+            onClick={() => closeWorkspace()}
+          >
+            {t('returnToOrderBasket', 'Return to order basket')}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
