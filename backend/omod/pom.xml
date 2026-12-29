@@ -77,6 +77,34 @@
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-antrun-plugin</artifactId>
+				<version>3.1.0</version>
+				<executions>
+					<execution>
+						<id>verify-omod-package-content</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<configuration>
+							<target>
+								<delete dir="${project.build.directory}/omod-package-check" />
+								<unzip src="${project.build.directory}/${project.build.finalName}.omod"
+								       dest="${project.build.directory}/omod-package-check" />
+								<available file="${project.build.directory}/omod-package-check/config.xml"
+								          property="omod.config.present" />
+								<fail unless="omod.config.present" message="Packaged OMOD is missing config.xml" />
+								<available file="${project.build.directory}/omod-package-check/org/openmrs/module/ordertemplates/web/resource/OrderTemplatesResource.class"
+								          property="omod.resource.present" />
+								<fail unless="omod.resource.present"
+								      message="Packaged OMOD is missing OrderTemplatesResource.class" />
+							</target>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-dependency-plugin</artifactId>
 			</plugin>
 		</plugins>
